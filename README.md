@@ -26,7 +26,14 @@ npm run dev
 
 Then open http://localhost:5173. Everything runs in your browser; there is no server component.
 
-`npm run build` produces a static site in `dist/` that can be hosted anywhere (GitHub Pages, Netlify, …).
+`npm run build` produces a static site in `dist/` that can be hosted anywhere.
+
+## Hosted version
+
+Every push to `main` is built and deployed to GitHub Pages by `.github/workflows/pages.yml`
+(enable it once under **Settings → Pages → Source: GitHub Actions**). The site is then at
+https://ponfar.github.io/eve-industry-companion/ — use that exact address as the EVE application's
+callback URL when logging in from the hosted version.
 
 ## Logging in with your character
 
