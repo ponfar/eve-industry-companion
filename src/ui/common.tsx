@@ -29,19 +29,57 @@ export function useEnv(): Env {
   );
 }
 
-export function TypeIcon({ id, size = 24, bp = false }: { id: number; size?: number; bp?: boolean }) {
+// Meta group -> corner tag shown on item icons, as in the game's inventory.
+const TIER: Record<number, string> = { 2: 't2', 53: 't2', 14: 't3', 3: 'faction', 4: 'faction', 52: 'faction', 54: 'faction', 6: 'deadspace', 5: 'officer' };
+
+export function TypeIcon({ id, size = 20 }: { id: number; size?: number }) {
+  const { sde } = useData();
   const [failed, setFailed] = useState(false);
-  if (failed) return <span className="icon" style={{ width: size, height: size }} />;
+  const isBp = sde.categoryName(id) === 'Blueprint';
+  const tier = TIER[sde.types[id]?.mg ?? 0];
   return (
-    <img
-      className="icon"
-      width={size}
-      height={size}
-      loading="lazy"
-      alt=""
-      src={`https://images.evetech.net/types/${id}/${bp ? 'bp' : 'icon'}?size=${size > 32 ? 64 : 32}`}
-      onError={() => setFailed(true)}
-    />
+    <span className="icon" data-tier={tier} style={{ width: size, height: size }}>
+      {failed ? (
+        // Placeholder glyph when the image server has no render for this item.
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
+          <path d="M8 1.5 13.6 4.75v6.5L8 14.5 2.4 11.25v-6.5z" />
+        </svg>
+      ) : (
+        <img loading="lazy" alt="" src={`https://images.evetech.net/types/${id}/${isBp ? 'bp' : 'icon'}?size=${size > 32 ? 64 : 32}`} onError={() => setFailed(true)} />
+      )}
+    </span>
+  );
+}
+
+/** Small drawn glyph + label for an industry activity. */
+export function Activity({ kind, label = true }: { kind: 'man' | 'rx' | 'pi'; label?: boolean }) {
+  return (
+    <span className={`act ${kind}`} title={KIND_LABEL[kind]}>
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+        {kind === 'man' && (
+          <>
+            <path d="M8 1.5 13.6 4.75v6.5L8 14.5 2.4 11.25v-6.5z" />
+            <circle cx="8" cy="8" r="2.3" />
+          </>
+        )}
+        {kind === 'rx' && <path d="M6 1.8h4M6.8 1.8v4.4L2.9 13.2a.8.8 0 0 0 .7 1.2h8.8a.8.8 0 0 0 .7-1.2L9.2 6.2V1.8M4.8 10.4h6.4" />}
+        {kind === 'pi' && (
+          <>
+            <circle cx="8" cy="8" r="4.2" />
+            <path d="M1.6 10.6C3 8.4 6 6.2 9.4 4.9c2.4-.9 4.4-1 5 .1" />
+          </>
+        )}
+      </svg>
+      {label ? <span>{KIND_LABEL[kind]}</span> : <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{KIND_LABEL[kind]}</span>}
+    </span>
+  );
+}
+
+export function Chevron({ open }: { open: boolean }) {
+  return (
+    <svg width="9" height="9" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true" style={{ transform: open ? 'rotate(90deg)' : undefined }}>
+      <path d="M2.5 1 8 5 2.5 9z" />
+    </svg>
   );
 }
 
@@ -228,9 +266,13 @@ export function SystemPicker({ systemId, onChange }: { systemId: number | null; 
   );
 }
 
+// The game's security status colour scale, 0.0 to 1.0 in tenths (the two darkest reds lifted slightly for legibility).
+const SEC_COLORS = ['#b0527f', '#b84040', '#cf2a30', '#d9531c', '#e3761a', '#f5ff83', '#71e754', '#60dba3', '#4ecef8', '#3a9aeb', '#4a8ef0'];
+
 export function SecLabel({ security }: { security: number }) {
-  const color = security >= 0.45 ? 'var(--pos)' : security > 0 ? 'var(--accent)' : 'var(--neg)';
-  return <span style={{ color }}>{Math.max(security, -1).toFixed(1)}</span>;
+  // EVE rounds 0.0-0.05 up to 0.1 so that low-sec never displays as 0.0.
+  const shown = security > 0 && security < 0.05 ? 0.1 : Math.round(Math.max(security, -1) * 10) / 10;
+  return <span style={{ color: SEC_COLORS[Math.max(0, Math.round(shown * 10))], fontVariantNumeric: 'tabular-nums' }}>{shown.toFixed(1)}</span>;
 }
 
 export const KIND_LABEL = { man: 'Manufacturing', rx: 'Reaction', pi: 'Planetary' } as const;

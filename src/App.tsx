@@ -3,6 +3,7 @@ import { loadSde, loadUniverse, type Sde, type Universe } from './lib/sde';
 import { completeLogin } from './lib/sso';
 import { ensureUniverseData, getState, setState, syncCharacter, useAppState, useMarketState } from './lib/store';
 import { ago } from './lib/format';
+import { FACILITY_LABEL } from './lib/industry';
 import { DataCtx } from './ui/common';
 import { BuildPage } from './ui/BuildPage';
 import { BlueprintPage } from './ui/BlueprintPage';
@@ -61,12 +62,16 @@ export function App() {
   }, [tab]);
 
   const c = s.character;
+  const manSystem = data && s.facilities.man.systemId !== null ? data.universe.systems.get(s.facilities.man.systemId) : undefined;
   return (
     <>
       <header className="topbar">
         <div className="brand">
-          <span className="brand-mark">⬡</span>
-          EVE Industry Companion
+          <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true">
+            <path d="M8 1.2 13.9 4.6v6.8L8 14.8 2.1 11.4V4.6z" />
+            <path d="M8 4.6 11 6.3v3.4L8 11.4 5 9.7V6.3z" />
+          </svg>
+          Industry Companion
         </div>
         <nav className="tabs">
           {TABS.map((t) => (
@@ -96,11 +101,6 @@ export function App() {
         {fatal && <div className="notice error">{fatal}</div>}
         {loginError && <div className="notice error">EVE login: {loginError}</div>}
         {m.error && <div className="notice error">{m.error} Prices shown may be stale or missing.</div>}
-        {!c && tab === 'build' && data && (
-          <div className="notice info">
-            Using manual skill levels (currently all level {s.defaultSkillLevel}) and the facilities set under <a href="#setup">Character &amp; facilities</a>. Log in with EVE there to use your real skills and docked location.
-          </div>
-        )}
         {!data && !fatal && <div className="card empty">Loading game data…</div>}
         {data && (
           <DataCtx.Provider value={data}>
@@ -111,9 +111,14 @@ export function App() {
           </DataCtx.Provider>
         )}
       </main>
+      {!data && <footer className="footer" />}
       {data && (
         <footer className="footer">
-          Game data: {data.sde.version} · Prices and cost indices live from EVE's ESI API · EVE Online and all related assets are property of CCP hf. This tool is not affiliated with or endorsed by CCP.
+          <span>
+            Skills: {c && s.useCharacterSkills ? c.tokens.characterName : `manual, default level ${s.defaultSkillLevel}`} · Building in {s.facilities.man.name || FACILITY_LABEL[s.facilities.man.kind]}
+            {manSystem ? `, ${manSystem.name}` : ''}
+          </span>
+          <span style={{ marginLeft: 'auto' }}>Game data {data.sde.version} · EVE Online and all related assets are property of CCP hf.; not affiliated with or endorsed by CCP.</span>
         </footer>
       )}
     </>

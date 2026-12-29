@@ -122,7 +122,7 @@ function CharacterCard() {
               </p>
             </div>
             <div>
-              <h3 style={{ marginBottom: 8 }}>One-time setup (about 5 minutes)</h3>
+              <h3 style={{ marginBottom: 8 }}>One-time setup · about 5 minutes</h3>
               <ol className="steps">
                 <li>
                   Open <a href="https://developers.eveonline.com/applications" target="_blank" rel="noreferrer">developers.eveonline.com/applications</a> and create an application.
@@ -260,9 +260,8 @@ function SkillsCard() {
               className={level(id) >= l ? 'on' : ''}
               aria-label={`${sde.name(id)} level ${l}`}
               onClick={() => setState({ manualSkills: { ...s.manualSkills, [id]: level(id) === l ? l - 1 : l } })}
-            >
-              {l}
-            </button>
+              title={`Level ${l}`}
+            />
           ))}
         </span>
       </td>

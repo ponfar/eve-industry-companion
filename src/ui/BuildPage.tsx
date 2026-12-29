@@ -5,7 +5,7 @@ import { costPlan, type PlanCost } from '../lib/costing';
 import { inventionFor } from '../lib/invention';
 import { duration, int, isk, pct, volume } from '../lib/format';
 import { currentHub, ensureHubPrices, marketView, updateOptions, updatePlan, useAppState, useMarketState, getState } from '../lib/store';
-import { Autocomplete, Check, KIND_LABEL, NumInput, Seg, TypeIcon, useData, useEnv } from './common';
+import { Activity, Autocomplete, Check, Chevron, KIND_LABEL, NumInput, TypeIcon, useData, useEnv } from './common';
 
 const SUGGESTIONS = ['Rifter', 'Wolf', 'Ishtar', 'Capital Armor Plates', 'Nanite Repair Paste', 'Raitaru'];
 
@@ -69,7 +69,7 @@ export function BuildPage() {
   }, [idsKey, hub.stationId]);
 
   return (
-    <>
+    <div className="build">
       <Autocomplete
         large
         autoFocus={!ps.typeId}
@@ -107,7 +107,7 @@ export function BuildPage() {
         <>
           <div className="card">
             <div className="card-body hero">
-              <TypeIcon id={plan.rootId} size={56} />
+              <TypeIcon id={plan.rootId} size={44} />
               <div style={{ marginRight: 'auto' }}>
                 <h1>{sde.name(plan.rootId)}</h1>
                 <div className="muted">
@@ -134,7 +134,7 @@ export function BuildPage() {
                 )}
               </div>
             </div>
-            <div className="card-body row" style={{ borderTop: '1px solid var(--line-soft)', gap: 20 }}>
+            <div className="card-body row" style={{ borderTop: '1px solid var(--line-soft)', gap: 18, paddingTop: 6, paddingBottom: 6 }}>
               <Check checked={ps.options.buildComponents} onChange={(v) => updateOptions({ buildComponents: v, buy: {} })}>
                 Build components
               </Check>
@@ -188,21 +188,21 @@ export function BuildPage() {
             </div>
           )}
 
-          <div className="grid-2">
-            <div className="card">
+          <div className="build-panels">
+            <div className="card fill">
               <div className="card-head">
                 <h2>Build tree</h2>
-                <span className="muted small">quantities are what each parent job consumes</span>
+                <span className="muted small">quantity each parent job consumes · click Build / Buy to switch</span>
               </div>
               <Tree plan={plan} cost={cost} />
             </div>
             <ShoppingList plan={plan} cost={cost} />
-          </div>
+            <JobsTable plan={plan} cost={cost} />
 
-          <JobsTable plan={plan} cost={cost} />
+          </div>
         </>
       )}
-    </>
+    </div>
   );
 }
 
@@ -213,33 +213,33 @@ function Summary({ plan, cost, inventionCost, hubName }: { plan: Plan; cost: Pla
     <div className="stats">
       <div className="stat">
         <div className="label">Total cost</div>
-        <div className="value">{isk(cost.total, true)}</div>
+        <div className="value">{isk(cost.total)}<span className="unit">ISK</span></div>
         <div className="sub">{isk(cost.unitCost)} per unit</div>
       </div>
       <div className="stat">
         <div className="label">Materials</div>
-        <div className="value">{isk(cost.materials, true)}</div>
+        <div className="value">{isk(cost.materials)}<span className="unit">ISK</span></div>
         <div className="sub">
           {plan.raw.size} items · {volume(cost.volume)}
         </div>
       </div>
       <div className="stat">
         <div className="label">Job fees</div>
-        <div className="value">{isk(cost.fees, true)}</div>
-        <div className="sub">{inventionCost > 0 ? `+ ${isk(inventionCost, true)} invention` : `${plan.jobs.size} job${plan.jobs.size === 1 ? '' : 's'}`}</div>
+        <div className="value">{isk(cost.fees)}<span className="unit">ISK</span></div>
+        <div className="sub">{inventionCost > 0 ? `+ ${isk(inventionCost)} ISK invention` : `${plan.jobs.size} job${plan.jobs.size === 1 ? '' : 's'}`}</div>
       </div>
       <div className="stat">
-        <div className="label">Sale value ({hubName}, after fees)</div>
-        <div className="value">{isk(cost.revenueNet, true)}</div>
+        <div className="label">Sale value · {hubName} · after fees</div>
+        <div className="value">{isk(cost.revenueNet)}<span className="unit">ISK</span></div>
         <div className="sub">
           {int(cost.productQty)} × {isk(cost.revenueGross / cost.productQty)} {s.trade.productSide === 'sell' ? 'sell' : 'buy'} price
         </div>
       </div>
       <div className="stat">
         <div className="label">Profit</div>
-        <div className={`value ${cost.profit >= 0 ? 'pos' : 'neg'}`}>{isk(cost.profit, true)}</div>
+        <div className={`value ${cost.profit >= 0 ? 'pos' : 'neg'}`}>{isk(cost.profit)}<span className="unit">ISK</span></div>
         <div className="sub">
-          {pct(cost.margin)} margin · {isk(cost.iskPerHour, true)}/h
+          {pct(cost.margin)} margin · {isk(cost.iskPerHour, true)} ISK/h
         </div>
       </div>
       <div className="stat">
@@ -274,10 +274,10 @@ function TreeNode(props: { plan: Plan; cost: PlanCost; typeId: number; qty: numb
   const recipe = sde.recipes.get(typeId);
   return (
     <>
-      <div className="tree-row" style={{ paddingLeft: 10 + depth * 20 }}>
+      <div className="tree-row" style={{ paddingLeft: 4 + depth * 16 }}>
         {job ? (
           <button className="chev" aria-label={isOpen ? 'Collapse' : 'Expand'} onClick={() => setOpen((o) => ({ ...o, [path]: !isOpen }))}>
-            {isOpen ? '▼' : '▶'}
+            <Chevron open={isOpen} />
           </button>
         ) : (
           <span className="chev" />
@@ -286,7 +286,7 @@ function TreeNode(props: { plan: Plan; cost: PlanCost; typeId: number; qty: numb
         <span className="name" title={sde.name(typeId)}>
           {sde.name(typeId)}
         </span>
-        {job && <span className={`badge ${job.kind}`}>{KIND_LABEL[job.kind]}</span>}
+        {job && <Activity kind={job.kind} label={false} />}
         {job && depth > 0 && job.consumers > 1 && (
           <span className="badge" title={`Used by ${job.consumers} jobs; built together in one batch of ${int(job.runs)} runs`}>
             shared
@@ -294,19 +294,17 @@ function TreeNode(props: { plan: Plan; cost: PlanCost; typeId: number; qty: numb
         )}
         <span className="num qty">{int(qty)}</span>
         <span className="num cost" title="Cost of this quantity">
-          {unit !== undefined ? isk(unit * qty, true) : '—'}
+          {unit !== undefined ? isk(unit * qty) : '—'}
         </span>
         <span className="tree-actions">
           {depth > 0 && buildable && recipe && (recipe.kind !== 'pi' || s.plan.options.expandPlanetary) && (
-            <Seg
-              small
-              value={job ? 'build' : 'buy'}
-              options={[
-                { value: 'build', label: 'Build' },
-                { value: 'buy', label: 'Buy' },
-              ]}
-              onChange={(v) => updateOptions({ buy: { ...s.plan.options.buy, [typeId]: v === 'buy' } })}
-            />
+            <button
+              className={`mode ${job ? 'is-build' : 'is-buy'}`}
+              title={job ? 'Building this yourself — click to buy it from the market instead' : 'Buying this from the market — click to build it yourself'}
+              onClick={() => updateOptions({ buy: { ...s.plan.options.buy, [typeId]: !!job } })}
+            >
+              {job ? 'BUILD' : 'BUY'}
+            </button>
           )}
         </span>
       </div>
@@ -335,7 +333,7 @@ function ShoppingList({ plan, cost }: { plan: Plan; cost: PlanCost }) {
     setTimeout(() => setCopied(false), 1500);
   };
   return (
-    <div className="card">
+    <div className="card fill">
       <div className="card-head">
         <h2>Shopping list</h2>
         <span className="muted small">{s.trade.materialSide === 'sell' ? 'at sell-order prices' : 'at buy-order prices'}</span>
@@ -374,7 +372,7 @@ function ShoppingList({ plan, cost }: { plan: Plan; cost: PlanCost }) {
                 </td>
                 <td className="num">{int(r.qty)}</td>
                 <td className="num">{r.unit === undefined ? <span className="neg">no price</span> : isk(r.unit)}</td>
-                <td className="num">{isk(r.total, true)}</td>
+                <td className="num">{isk(r.total)}</td>
                 <td>
                   <div className="bar">
                     <i style={{ width: `${(r.total / max) * 100}%` }} />
@@ -390,7 +388,7 @@ function ShoppingList({ plan, cost }: { plan: Plan; cost: PlanCost }) {
               </td>
               <td />
               <td />
-              <td className="num">{isk(cost.materials, true)}</td>
+              <td className="num">{isk(cost.materials)} ISK</td>
               <td />
             </tr>
           </tfoot>
@@ -409,7 +407,7 @@ function JobsTable({ plan, cost }: { plan: Plan; cost: PlanCost }) {
     updateOptions({ bp: { ...s.plan.options.bp, [job.typeId]: { ...cur, ...patch } } });
   };
   return (
-    <div className="card">
+    <div className="card fill jobs">
       <div className="card-head">
         <h2>Industry jobs</h2>
         <span className="muted small">
@@ -453,7 +451,7 @@ function JobsTable({ plan, cost }: { plan: Plan; cost: PlanCost }) {
                     </div>
                   </td>
                   <td>
-                    <span className={`badge ${job.kind}`}>{KIND_LABEL[job.kind]}</span>
+                    <Activity kind={job.kind} />
                   </td>
                   <td className="num">{int(job.runs)}</td>
                   <td className="num">
@@ -467,7 +465,7 @@ function JobsTable({ plan, cost }: { plan: Plan; cost: PlanCost }) {
                     {job.surplus > 0 && <span className="muted small"> (+{int(job.surplus)} spare)</span>}
                   </td>
                   <td className="num">{duration(job.timeSec)}</td>
-                  <td className="num">{job.kind === 'pi' ? <span className="faint">—</span> : isk(c.fee, true)}</td>
+                  <td className="num">{job.kind === 'pi' ? <span className="faint">—</span> : isk(c.fee)}</td>
                   <td className="num">{isk(c.unitCost)}</td>
                   <td className="num">{isk(c.unitMarket)}</td>
                   <td>
@@ -485,7 +483,7 @@ function JobsTable({ plan, cost }: { plan: Plan; cost: PlanCost }) {
             <tr>
               <td colSpan={6}>Total</td>
               <td className="num">{duration(plan.totalTimeSec)}</td>
-              <td className="num">{isk(cost.fees, true)}</td>
+              <td className="num">{isk(cost.fees)} ISK</td>
               <td colSpan={3} />
             </tr>
           </tfoot>

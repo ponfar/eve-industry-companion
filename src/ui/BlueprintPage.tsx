@@ -75,7 +75,7 @@ export function BlueprintPage() {
     <>
       <div className="card">
         <div className="card-body hero">
-          <TypeIcon id={recipe.bpId} size={56} bp />
+          <TypeIcon id={recipe.bpId} size={44} />
           <div style={{ marginRight: 'auto' }}>
             <h1>{sde.name(recipe.bpId)}</h1>
             <div className="muted">
@@ -117,7 +117,7 @@ export function BlueprintPage() {
                 <dt>Time</dt>
                 <dd>{duration(meTime)}</dd>
                 <dt>Job fee</dt>
-                <dd>{isk(meFee, true)} ISK</dd>
+                <dd>{isk(meFee)} ISK</dd>
               </dl>
             </div>
           </div>
@@ -134,7 +134,7 @@ export function BlueprintPage() {
                 <dt>Time</dt>
                 <dd>{duration(teTime)}</dd>
                 <dt>Job fee</dt>
-                <dd>{isk(teFee, true)} ISK</dd>
+                <dd>{isk(teFee)} ISK</dd>
               </dl>
             </div>
           </div>
@@ -150,7 +150,7 @@ export function BlueprintPage() {
                 <dt>Time</dt>
                 <dd>{duration(cpTime)}</dd>
                 <dt>Job fee</dt>
-                <dd>{isk(cpFee, true)} ISK</dd>
+                <dd>{isk(cpFee)} ISK</dd>
               </dl>
             </div>
           </div>
@@ -175,9 +175,9 @@ export function BlueprintPage() {
                   <th className="num">Runs</th>
                   <th className="num">ME</th>
                   <th className="num">TE</th>
-                  <th className="num">Cost per attempt</th>
-                  <th className="num">Cost per success</th>
-                  <th className="num">Blueprint cost per run</th>
+                  <th className="num">ISK per attempt</th>
+                  <th className="num">ISK per success</th>
+                  <th className="num">Blueprint ISK per run</th>
                   <th />
                 </tr>
               </thead>
@@ -186,7 +186,7 @@ export function BlueprintPage() {
                   <tr key={id ?? 0}>
                     <td>
                       <div className="cell-item">
-                        {id ? <TypeIcon id={id} /> : <span className="icon" style={{ width: 24, height: 24 }} />}
+                        {id ? <TypeIcon id={id} /> : <span className="icon" style={{ width: 20, height: 20 }} />}
                         <span className="name">{id ? sde.name(id) : 'No decryptor'}</span>
                       </div>
                     </td>
@@ -194,10 +194,10 @@ export function BlueprintPage() {
                     <td className="num">{r.runs}</td>
                     <td className="num">{r.me}</td>
                     <td className="num">{r.te}</td>
-                    <td className="num">{isk(r.attemptCost, true)}</td>
-                    <td className="num">{isk(r.costPerSuccess, true)}</td>
+                    <td className="num">{isk(r.attemptCost)}</td>
+                    <td className="num">{isk(r.costPerSuccess)}</td>
                     <td className="num">
-                      {isk(r.costPerRun, true)} {r.costPerRun === best && <span className="badge good">cheapest</span>}
+                      {isk(r.costPerRun)} {r.costPerRun === best && <span className="badge good">cheapest</span>}
                     </td>
                     <td className="num">
                       {s.plan.includeInvention && s.plan.decryptorId === id ? (
