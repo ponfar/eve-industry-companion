@@ -4,6 +4,7 @@ import { ago, int, isk, pct } from '../lib/format';
 import { buildPlan, planTypeIds } from '../lib/planner';
 import { currentHub, ensureHubPrices, ensureUniverseData, setState, useAppState, useMarketState } from '../lib/store';
 import { Autocomplete, TypeIcon, useData, useEnv } from './common';
+import { itemProps } from './itemui';
 
 export function MarketPage() {
   const { sde } = useData();
@@ -72,7 +73,7 @@ export function MarketPage() {
               const h = m.hub[id];
               const avg = m.universe.get(id)?.[1];
               return (
-                <tr key={id}>
+                <tr key={id} {...itemProps(id)}>
                   <td>
                     <div className="cell-item">
                       <TypeIcon id={id} />

@@ -5,6 +5,7 @@ import { ensureUniverseData, getState, setState, syncCharacter, useAppState, use
 import { ago } from './lib/format';
 import { FACILITY_LABEL } from './lib/industry';
 import { DataCtx } from './ui/common';
+import { ItemLayer } from './ui/itemui';
 import { BuildPage } from './ui/BuildPage';
 import { BlueprintPage } from './ui/BlueprintPage';
 import { MarketPage } from './ui/MarketPage';
@@ -108,6 +109,7 @@ export function App() {
             {tab === 'blueprint' && <BlueprintPage />}
             {tab === 'market' && <MarketPage />}
             {tab === 'setup' && <SetupPage />}
+            <ItemLayer />
           </DataCtx.Provider>
         )}
       </main>

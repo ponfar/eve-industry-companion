@@ -5,6 +5,7 @@ import { inventionFor } from '../lib/invention';
 import { duration, int, isk, pct } from '../lib/format';
 import { currentHub, ensureHubPrices, marketView, updatePlan, useAppState, useMarketState } from '../lib/store';
 import { NumInput, TypeIcon, useData, useEnv } from './common';
+import { itemProps } from './itemui';
 
 export function BlueprintPage() {
   const { sde } = useData();
@@ -74,7 +75,7 @@ export function BlueprintPage() {
   return (
     <>
       <div className="card">
-        <div className="card-body hero">
+        <div className="card-body hero" {...itemProps(recipe.productId)}>
           <TypeIcon id={recipe.bpId} size={44} />
           <div style={{ marginRight: 'auto' }}>
             <h1>{sde.name(recipe.bpId)}</h1>
@@ -183,7 +184,7 @@ export function BlueprintPage() {
               </thead>
               <tbody>
                 {options.map(({ id, r }) => (
-                  <tr key={id ?? 0}>
+                  <tr key={id ?? 0} {...(id ? itemProps(id) : {})}>
                     <td>
                       <div className="cell-item">
                         {id ? <TypeIcon id={id} /> : <span className="icon" style={{ width: 20, height: 20 }} />}

@@ -4,26 +4,11 @@ import { buildPlan, defaultBpEfficiency, planTypeIds, type Job, type Plan } from
 import { costPlan, type PlanCost } from '../lib/costing';
 import { inventionFor } from '../lib/invention';
 import { duration, int, isk, pct, volume } from '../lib/format';
-import { currentHub, ensureHubPrices, marketView, updateOptions, updatePlan, useAppState, useMarketState, getState } from '../lib/store';
+import { currentHub, ensureHubPrices, marketView, updateOptions, updatePlan, useAppState, useMarketState } from '../lib/store';
+import { itemProps, selectItem } from './itemui';
 import { Activity, Autocomplete, Check, Chevron, KIND_LABEL, NumInput, TypeIcon, useData, useEnv } from './common';
 
 const SUGGESTIONS = ['Rifter', 'Wolf', 'Ishtar', 'Capital Armor Plates', 'Nanite Repair Paste', 'Raitaru'];
-
-/** Pick sensible blueprint defaults when the user chooses a new item. */
-export function selectItem(typeId: number, sde: ReturnType<typeof useData>['sde']) {
-  const s = getState();
-  const recipe = sde.recipes.get(typeId);
-  const owned = recipe ? s.character?.blueprints[recipe.bpId] : undefined;
-  const invented = recipe ? sde.invention.has(recipe.bpId) : false;
-  updatePlan({
-    typeId,
-    runs: 1,
-    me: owned?.me ?? (invented ? 2 : 10),
-    te: owned?.te ?? (invented ? 4 : 20),
-    decryptorId: null,
-    includeInvention: invented && !owned,
-  });
-}
 
 export function BuildPage() {
   const { sde } = useData();
@@ -106,7 +91,7 @@ export function BuildPage() {
       ) : (
         <>
           <div className="card">
-            <div className="card-body hero">
+            <div className="card-body hero" {...itemProps(plan.rootId)}>
               <TypeIcon id={plan.rootId} size={44} />
               <div style={{ marginRight: 'auto' }}>
                 <h1>{sde.name(plan.rootId)}</h1>
@@ -272,9 +257,19 @@ function TreeNode(props: { plan: Plan; cost: PlanCost; typeId: number; qty: numb
   const isOpen = open[path] ?? depth < 1;
   const unit = job ? cost.jobs.get(typeId)!.unitCost : cost.raw.get(typeId)?.unit;
   const recipe = sde.recipes.get(typeId);
+  const canToggle = depth > 0 && buildable && !!recipe && (recipe.kind !== 'pi' || s.plan.options.expandPlanetary);
   return (
     <>
-      <div className="tree-row" style={{ paddingLeft: 4 + depth * 16 }}>
+      <div
+        className="tree-row"
+        style={{ paddingLeft: 4 + depth * 16 }}
+        {...itemProps(typeId, () => {
+          const extra = [];
+          if (job) extra.push({ label: isOpen ? 'Collapse' : 'Expand', run: () => setOpen((o) => ({ ...o, [path]: !isOpen })) });
+          if (canToggle) extra.push({ label: job ? 'Buy from market instead' : 'Build it yourself', run: () => updateOptions({ buy: { ...s.plan.options.buy, [typeId]: !!job } }) });
+          return extra;
+        })}
+      >
         {job ? (
           <button className="chev" aria-label={isOpen ? 'Collapse' : 'Expand'} onClick={() => setOpen((o) => ({ ...o, [path]: !isOpen }))}>
             <Chevron open={isOpen} />
@@ -297,7 +292,7 @@ function TreeNode(props: { plan: Plan; cost: PlanCost; typeId: number; qty: numb
           {unit !== undefined ? isk(unit * qty) : '—'}
         </span>
         <span className="tree-actions">
-          {depth > 0 && buildable && recipe && (recipe.kind !== 'pi' || s.plan.options.expandPlanetary) && (
+          {canToggle && (
             <button
               className={`mode ${job ? 'is-build' : 'is-buy'}`}
               title={job ? 'Building this yourself — click to buy it from the market instead' : 'Buying this from the market — click to build it yourself'}
@@ -358,7 +353,7 @@ function ShoppingList({ plan, cost }: { plan: Plan; cost: PlanCost }) {
           </thead>
           <tbody>
             {rows.map(([id, r]) => (
-              <tr key={id}>
+              <tr key={id} {...itemProps(id, () => (plan.buildable.has(id) ? [{ label: 'Build it yourself', run: () => updateOptions({ buy: { ...s.plan.options.buy, [id]: false } }) }] : []))}>
                 <td>
                   <div className="cell-item">
                     <TypeIcon id={id} />
@@ -438,7 +433,7 @@ function JobsTable({ plan, cost }: { plan: Plan; cost: PlanCost }) {
               const isRoot = id === plan.rootId;
               const saving = c.unitMarket !== undefined ? c.unitMarket - c.unitCost : undefined;
               return (
-                <tr key={id}>
+                <tr key={id} {...itemProps(id, () => (isRoot ? [] : [{ label: 'Buy from market instead', run: () => updateOptions({ buy: { ...s.plan.options.buy, [id]: true } }) }]))}>
                   <td>
                     <div className="cell-item">
                       <TypeIcon id={id} />
